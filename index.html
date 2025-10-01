@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold">Campus Platform</h1>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8">
+        <!-- Authentication Container -->
+        <div id="auth-container" class="max-w-md mx-auto bg-white rounded-lg shadow-md p-6">
+            <div id="auth-tabs" class="flex mb-6 border-b">
+                <button id="signin-tab" class="flex-1 py-2 px-4 text-center font-medium text-blue-600 border-b-2 border-blue-600">
+                    Sign In
+                </button>
+                <button id="signup-tab" class="flex-1 py-2 px-4 text-center font-medium text-gray-500 hover:text-blue-600">
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- Sign In Form -->
+            <div id="signin-form" class="space-y-4">
+                <h2 class="text-2xl font-semibold text-center">Welcome Back</h2>
+                <div>
+                    <label for="signin-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="signin-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your email">
+                </div>
+                <div>
+                    <label for="signin-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="signin-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your password">
+                </div>
+                <button id="signin-btn" class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    Sign In
+                </button>
+                <div id="signin-error" class="hidden text-red-600 text-sm text-center"></div>
+            </div>
+
+            <!-- Sign Up Form -->
+            <div id="signup-form" class="hidden space-y-4">
+                <h2 class="text-2xl font-semibold text-center">Create Account</h2>
+                <div>
+                    <label for="signup-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" id="signup-email" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Enter your email">
+                </div>
+                <div>
+                    <label for="signup-password" class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+                    <input type="password" id="signup-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Create a password">
+                </div>
+                <div>
+                    <label for="confirm-password" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
+                    <input type="password" id="confirm-password" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Confirm your password">
+                </div>
+                <button id="signup-btn" class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                    Sign Up
+                </button>
+                <div id="signup-error" class="hidden text-red-600 text-sm text-center"></div>
+                <div id="signup-success" class="hidden text-green-600 text-sm text-center"></div>
+            </div>
+        </div>
+
+        <!-- App Container (shown after authentication) -->
+        <div id="app-container" class="hidden max-w-4xl mx-auto">
+            <!-- User Info Header -->
+            <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-2xl font-semibold">Dashboard</h2>
+                        <p class="text-gray-600">Welcome to your campus platform!</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500">Logged in as:</p>
+                        <p class="font-medium" id="user-email">user@example.com</p>
+                        <p class="text-xs text-gray-400" id="user-role">Role: Loading...</p>
+                        <p class="text-xs text-gray-400" id="user-id">user-id</p>
+                        <button id="signout-btn" class="mt-2 px-4 py-1 bg-red-600 text-white text-sm rounded hover:bg-red-700">
+                            Sign Out
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Content -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-2">Profile</h3>
+                    <p class="text-gray-600">Manage your profile information</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-2">My Bookings</h3>
+                    <p class="text-gray-600">View your resource bookings</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-2">Help & Support</h3>
+                    <p class="text-gray-600">Get help with the platform</p>
+                </div>
+            </div>
+
+            <!-- Resource Booking Section -->
+            <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold">Available Resources</h3>
+                    <button onclick="displayResources()" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        Refresh
+                    </button>
+                </div>
+                
+                <div id="resources-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Resources will be loaded here by JavaScript -->
+                    <div class="col-span-full flex justify-center items-center py-8">
+                        <div class="text-gray-500">Loading resources...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget Request Section (Club Head Only) -->
+            <div id="budget-request-section" class="hidden bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-purple-700">Budget Requests</h3>
+                        <p class="text-sm text-purple-600">Club Head Exclusive Feature</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="showBudgetRequestForm()" class="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            Request Budget
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-purple-50 border-l-4 border-purple-400 p-4 mb-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-purple-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-purple-700">
+                                <strong>Club Head Features:</strong> Submit budget requests for club events and activities. 
+                                All requests will be reviewed by the administration team.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="text-center p-4 bg-gray-50 rounded-lg">
+                        <div class="text-2xl font-bold text-gray-700">0</div>
+                        <div class="text-sm text-gray-500">Pending Requests</div>
+                    </div>
+                    <div class="text-center p-4 bg-gray-50 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600">0</div>
+                        <div class="text-sm text-gray-500">Approved</div>
+                    </div>
+                    <div class="text-center p-4 bg-gray-50 rounded-lg">
+                        <div class="text-2xl font-bold text-red-600">0</div>
+                        <div class="text-sm text-gray-500">Rejected</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff Dashboard Section (Staff Only) -->
+            <div id="staff-dashboard-section" class="hidden bg-white rounded-lg shadow-md p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h3 class="text-xl font-semibold text-orange-700">Staff Administration Dashboard</h3>
+                        <p class="text-sm text-orange-600">Budget Request Management</p>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="loadPendingBudgetRequests()" class="px-4 py-2 bg-orange-600 text-white rounded-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                            Refresh Requests
+                        </button>
+                        <button onclick="app.triggerAnalytics()" class="px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            🔄 Generate Analytics
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="bg-orange-50 border-l-4 border-orange-400 p-4 mb-6">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-orange-400" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-orange-700">
+                                <strong>Staff Access:</strong> Review and approve/reject budget requests from club heads. 
+                                All decisions are logged for audit purposes.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                    <div class="text-center p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                        <div class="text-2xl font-bold text-yellow-600" id="pending-requests-count">0</div>
+                        <div class="text-sm text-yellow-700">Pending Review</div>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600">0</div>
+                        <div class="text-sm text-green-700">Approved</div>
+                    </div>
+                    <div class="text-center p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div class="text-2xl font-bold text-red-600">0</div>
+                        <div class="text-sm text-red-700">Rejected</div>
+                    </div>
+                    <div class="text-center p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600">₹0</div>
+                        <div class="text-sm text-blue-700">Total Approved</div>
+                    </div>
+                </div>
+
+                <!-- Pending Requests Section -->
+                <div class="mb-6">
+                    <h4 class="text-lg font-medium text-gray-900 mb-4">Pending Budget Requests</h4>
+                    <div id="pending-requests-container" class="space-y-4">
+                        <!-- Pending requests will be loaded here by JavaScript -->
+                        <div class="flex justify-center items-center py-8">
+                            <div class="text-gray-500">Loading pending requests...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Booking Modal -->
+        <div id="booking-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+                <div class="mt-3">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-medium text-gray-900">Book Resource</h3>
+                        <button onclick="hideBookingForm()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <p class="text-sm text-gray-600">Resource: <span id="booking-resource-name" class="font-medium"></span></p>
+                    </div>
+
+                    <form id="booking-form" onsubmit="submitBooking(event)">
+                        <input type="hidden" id="booking-resource-id" name="resourceId">
+                        
+                        <div class="mb-4">
+                            <label for="booking-date" class="block text-sm font-medium text-gray-700 mb-1">Date</label>
+                            <input type="date" id="booking-date" name="date" required 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="booking-start-time" class="block text-sm font-medium text-gray-700 mb-1">Start Time</label>
+                                <input type="time" id="booking-start-time" name="startTime" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label for="booking-end-time" class="block text-sm font-medium text-gray-700 mb-1">End Time</label>
+                                <input type="time" id="booking-end-time" name="endTime" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="booking-purpose" class="block text-sm font-medium text-gray-700 mb-1">Purpose (Optional)</label>
+                            <textarea id="booking-purpose" name="purpose" rows="3" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                      placeholder="Brief description of the purpose..."></textarea>
+                        </div>
+                        
+                        <div id="booking-error" class="hidden text-red-600 text-sm mb-4"></div>
+                        <div id="booking-success" class="hidden text-green-600 text-sm mb-4"></div>
+                        
+                        <div class="flex space-x-3">
+                            <button type="button" onclick="hideBookingForm()" 
+                                    class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                Cancel
+                            </button>
+                            <button type="submit" id="submit-booking-btn" 
+                                    class="flex-1 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-400">
+                                Confirm Booking
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Budget Request Modal (Club Head Only) -->
+        <div id="budget-request-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div class="relative top-10 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+                <div class="mt-3">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-medium text-purple-900">Submit Budget Request</h3>
+                        <button onclick="hideBudgetRequestForm()" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-4 bg-purple-50 border border-purple-200 rounded-lg p-3">
+                        <p class="text-sm text-purple-700">
+                            <strong>Note:</strong> All budget requests will be reviewed by the administration team. 
+                            Please provide detailed information to expedite the approval process.
+                        </p>
+                    </div>
+
+                    <form id="budget-request-form" onsubmit="submitBudgetRequest(event)">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="budget-event-name" class="block text-sm font-medium text-gray-700 mb-1">Event Name *</label>
+                                <input type="text" id="budget-event-name" name="eventName" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                       placeholder="e.g., Annual Tech Fest">
+                            </div>
+                            <div>
+                                <label for="budget-category" class="block text-sm font-medium text-gray-700 mb-1">Category *</label>
+                                <select id="budget-category" name="category" required 
+                                        class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                    <option value="">Select Category</option>
+                                    <option value="event">Event</option>
+                                    <option value="equipment">Equipment</option>
+                                    <option value="supplies">Supplies</option>
+                                    <option value="venue">Venue</option>
+                                    <option value="catering">Catering</option>
+                                    <option value="transportation">Transportation</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="budget-event-description" class="block text-sm font-medium text-gray-700 mb-1">Event Description *</label>
+                            <textarea id="budget-event-description" name="eventDescription" rows="3" required 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                      placeholder="Brief description of the event and its objectives..."></textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="budget-requested-amount" class="block text-sm font-medium text-gray-700 mb-1">Requested Amount (₹) *</label>
+                                <input type="number" id="budget-requested-amount" name="requestedAmount" required min="1" step="0.01" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                       placeholder="e.g., 50000">
+                            </div>
+                            <div>
+                                <label for="budget-event-date" class="block text-sm font-medium text-gray-700 mb-1">Event Date *</label>
+                                <input type="date" id="budget-event-date" name="eventDate" required 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="budget-justification" class="block text-sm font-medium text-gray-700 mb-1">Justification</label>
+                            <textarea id="budget-justification" name="justification" rows="4" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                      placeholder="Detailed justification for the budget request, including breakdown of expenses..."></textarea>
+                        </div>
+                        
+                        <div id="budget-request-error" class="hidden text-red-600 text-sm mb-4"></div>
+                        <div id="budget-request-success" class="hidden text-green-600 text-sm mb-4"></div>
+                        
+                        <div class="flex space-x-3">
+                            <button type="button" onclick="hideBudgetRequestForm()" 
+                                    class="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                Cancel
+                            </button>
+                            <button type="submit" id="submit-budget-request-btn" 
+                                    class="flex-1 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:bg-gray-400">
+                                Submit Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Firebase SDK Scripts -->
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js';
+        import { getFirestore } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js';
+        import { getFunctions } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-functions.js';
+        
+        // Import your Firebase configuration and Firestore functions
+        import { db, auth } from './firebase-config.js';
+        import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js';
+        
+        // Import auth functions
+        import { signUpUser, signInUser, signOutUser, initAuthStateListener } from './auth.js';
+        
+        // Import app functions
+        import { 
+            initializeApp as initApp, 
+            displayResources,
+            showBookingForm,
+            hideBookingForm,
+            submitBooking,
+            viewResourceDetails,
+            joinResourceWaitlist,
+            triggerAnalytics,
+            showBudgetRequestForm,
+            hideBudgetRequestForm,
+            submitBudgetRequest,
+            loadPendingBudgetRequests,
+            reviewBudgetRequestAction
+        } from './app.js';
+        
+        // Make functions available globally for HTML onclick handlers
+        window.displayResources = displayResources;
+        window.showBookingForm = showBookingForm;
+        window.hideBookingForm = hideBookingForm;
+        window.submitBooking = submitBooking;
+        window.viewResourceDetails = viewResourceDetails;
+        window.joinResourceWaitlist = joinResourceWaitlist;
+        window.showBudgetRequestForm = showBudgetRequestForm;
+        window.hideBudgetRequestForm = hideBudgetRequestForm;
+        window.submitBudgetRequest = submitBudgetRequest;
+        window.loadPendingBudgetRequests = loadPendingBudgetRequests;
+        window.reviewBudgetRequestAction = reviewBudgetRequestAction;
+        
+        // Create app namespace for staff functions
+        window.app = {
+            triggerAnalytics: triggerAnalytics
+        };
+        
+        // Test Firebase connection
+        console.log('Firebase initialized successfully');
+        console.log('Database:', db);
+        console.log('Auth:', auth);
+
+        // Initialize authentication state listener
+        initAuthStateListener();
+
+        // DOM elements
+        const signinTab = document.getElementById('signin-tab');
+        const signupTab = document.getElementById('signup-tab');
+        const signinForm = document.getElementById('signin-form');
+        const signupForm = document.getElementById('signup-form');
+        const signinBtn = document.getElementById('signin-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const signoutBtn = document.getElementById('signout-btn');
+
+        // Tab switching functionality
+        signinTab.addEventListener('click', () => {
+            signinTab.classList.add('text-blue-600', 'border-blue-600');
+            signinTab.classList.remove('text-gray-500');
+            signupTab.classList.add('text-gray-500');
+            signupTab.classList.remove('text-blue-600', 'border-blue-600');
+            signinForm.classList.remove('hidden');
+            signupForm.classList.add('hidden');
+        });
+
+        signupTab.addEventListener('click', () => {
+            signupTab.classList.add('text-blue-600', 'border-blue-600');
+            signupTab.classList.remove('text-gray-500');
+            signinTab.classList.add('text-gray-500');
+            signinTab.classList.remove('text-blue-600', 'border-blue-600');
+            signupForm.classList.remove('hidden');
+            signinForm.classList.add('hidden');
+        });
+
+        // Sign in form handler
+        signinBtn.addEventListener('click', async () => {
+            const email = document.getElementById('signin-email').value;
+            const password = document.getElementById('signin-password').value;
+            const errorDiv = document.getElementById('signin-error');
+
+            if (!email || !password) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            signinBtn.textContent = 'Signing in...';
+            signinBtn.disabled = true;
+            errorDiv.classList.add('hidden');
+
+            const result = await signInUser(email, password);
+
+            if (result.success) {
+                console.log('✅ Sign in successful for:', email);
+                // Auth state change will handle UI updates
+            } else {
+                console.error('❌ Sign in failed:', result.error);
+                errorDiv.textContent = result.error;
+                errorDiv.classList.remove('hidden');
+            }
+
+            signinBtn.textContent = 'Sign In';
+            signinBtn.disabled = false;
+        });
+
+        // Sign up form handler
+        signupBtn.addEventListener('click', async () => {
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+            const errorDiv = document.getElementById('signup-error');
+            const successDiv = document.getElementById('signup-success');
+
+            // Reset messages
+            errorDiv.classList.add('hidden');
+            successDiv.classList.add('hidden');
+
+            if (!email || !password || !confirmPassword) {
+                errorDiv.textContent = 'Please fill in all fields';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (password.length < 6) {
+                errorDiv.textContent = 'Password must be at least 6 characters';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            signupBtn.textContent = 'Creating account...';
+            signupBtn.disabled = true;
+
+            const result = await signUpUser(email, password);
+
+            if (result.success) {
+                successDiv.textContent = 'Account created successfully! Please check your email for verification.';
+                successDiv.classList.remove('hidden');
+                // Auth state change will handle UI updates
+                
+                // Clear form
+                document.getElementById('signup-email').value = '';
+                document.getElementById('signup-password').value = '';
+                document.getElementById('confirm-password').value = '';
+            } else {
+                errorDiv.textContent = result.error;
+                errorDiv.classList.remove('hidden');
+            }
+
+            signupBtn.textContent = 'Sign Up';
+            signupBtn.disabled = false;
+        });
+
+        // Sign out handler
+        signoutBtn.addEventListener('click', async () => {
+            const result = await signOutUser();
+            if (result.success) {
+                console.log('Signed out successfully');
+                // Auth state change will handle UI updates
+            }
+        });
+
+        // Enter key support for forms
+        document.getElementById('signin-password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                signinBtn.click();
+            }
+        });
+
+        document.getElementById('confirm-password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                signupBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>

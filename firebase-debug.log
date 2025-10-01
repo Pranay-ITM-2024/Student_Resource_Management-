@@ -1,0 +1,9 @@
+[debug] [2025-10-01T16:30:44.044Z] ----------------------------------------------------------------------
+[debug] [2025-10-01T16:30:44.048Z] Command:       /opt/homebrew/Cellar/node/24.7.0/bin/node /opt/homebrew/bin/firebase login
+[debug] [2025-10-01T16:30:44.048Z] CLI Version:   14.17.0
+[debug] [2025-10-01T16:30:44.048Z] Platform:      darwin
+[debug] [2025-10-01T16:30:44.048Z] Node Version:  v24.7.0
+[debug] [2025-10-01T16:30:44.048Z] Time:          Wed Oct 01 2025 22:00:44 GMT+0530 (India Standard Time)
+[debug] [2025-10-01T16:30:44.048Z] ----------------------------------------------------------------------
+[debug] 
+[info] i  The Firebase CLI’s MCP server feature can optionally make use of Gemini in Firebase. Learn more about Gemini in Firebase and how it uses your data: https://firebase.google.com/docs/gemini-in-firebase#how-gemini-in-firebase-uses-your-data 

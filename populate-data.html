@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Population - Campus Platform</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1000px; margin: 0 auto; padding: 20px; }
+        .section { background: #f9f9f9; padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #4CAF50; }
+        button { background: #4CAF50; color: white; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; margin: 5px; font-size: 14px; }
+        button:hover { background: #45a049; }
+        .output { background: #000; color: #0f0; padding: 15px; border-radius: 4px; font-family: monospace; white-space: pre-wrap; max-height: 400px; overflow-y: auto; margin-top: 10px; }
+        .error { color: #f00; }
+        .success { color: #0f0; }
+        .warning { color: #fa0; }
+        .info { color: #0af; }
+        h1 { color: #333; }
+        h2 { color: #666; margin-top: 0; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Campus Platform - Production Data Setup</h1>
+    <p><strong>This will populate your Firebase database with production-ready test data.</strong></p>
+    
+    <div class="section">
+        <h2>Step 1: Initialize Firebase Connection</h2>
+        <button onclick="initFirebase()">🔥 Connect to Firebase</button>
+        <div id="init-output" class="output"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 2: Create User Documents (Fix Authentication Issues)</h2>
+        <button onclick="createUsers()">👥 Create Test Users with Roles</button>
+        <div id="users-output" class="output"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 3: Create Resource Database</h2>
+        <button onclick="createResources()">🏢 Create Campus Resources</button>
+        <div id="resources-output" class="output"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 4: Create Sample Bookings</h2>
+        <button onclick="createBookings()">📅 Create Sample Bookings</button>
+        <div id="bookings-output" class="output"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 5: Create Budget Requests</h2>
+        <button onclick="createBudgetRequests()">💰 Create Budget Requests</button>
+        <div id="budget-output" class="output"></div>
+    </div>
+
+    <div class="section">
+        <h2>Step 6: Verify Database</h2>
+        <button onclick="verifyData()">✅ Verify All Data</button>
+        <div id="verify-output" class="output"></div>
+    </div>
+
+    <script type="module">
+        // Import Firebase v12
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js';
+        import { getFirestore, collection, doc, setDoc, addDoc, serverTimestamp, Timestamp } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js';
+        import { getAuth } from 'https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js';
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBU1UEI8Inj5TM_TAdxQ_Uai_qhZeW8T5Y",
+            authDomain: "student-resource-managem-de7e3.firebaseapp.com",
+            projectId: "student-resource-managem-de7e3",
+            storageBucket: "student-resource-managem-de7e3.firebasestorage.app",
+            messagingSenderId: "292508775961",
+            appId: "1:292508775961:web:22f47e5d5dd38602b7dc88",
+            measurementId: "G-QV71YPGS23"
+        };
+
+        let app, db, auth;
+
+        function log(elementId, message, type = 'success') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const className = type;
+            element.innerHTML += `<span class="${className}">[${timestamp}] ${message}</span>\n`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        window.initFirebase = function() {
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                
+                log('init-output', '✅ Firebase initialized successfully');
+                log('init-output', `📱 Project: ${firebaseConfig.projectId}`);
+                log('init-output', '🔗 Database connection established');
+                
+                // Make available globally for other functions
+                window.db = db;
+                window.serverTimestamp = serverTimestamp;
+                window.Timestamp = Timestamp;
+                window.doc = doc;
+                window.setDoc = setDoc;
+                window.addDoc = addDoc;
+                window.collection = collection;
+                
+            } catch (error) {
+                log('init-output', `❌ Firebase initialization failed: ${error.message}`, 'error');
+            }
+        };
+
+        window.createUsers = async function() {
+            if (!db) {
+                log('users-output', '❌ Initialize Firebase first', 'error');
+                return;
+            }
+
+            try {
+                log('users-output', '🚀 Creating user documents...');
+
+                const users = [
+                    {
+                        uid: 'admin_user_123',
+                        email: 'admin@srm.com',
+                        role: 'staff',
+                        profile: {
+                            displayName: 'Admin User',
+                            bio: 'System Administrator',
+                            department: 'Administration',
+                            year: 'Staff',
+                            rollNumber: 'ADMIN001'
+                        }
+                    },
+                    {
+                        uid: 'student_alice_456',
+                        email: 'alice@srm.com',
+                        role: 'student',
+                        profile: {
+                            displayName: 'Alice Johnson',
+                            bio: 'Computer Science student interested in AI/ML',
+                            department: 'Computer Science',
+                            year: '3rd Year',
+                            rollNumber: 'CS2022001'
+                        }
+                    },
+                    {
+                        uid: 'clubhead_bob_789',
+                        email: 'bob@srm.com',
+                        role: 'club_head',
+                        profile: {
+                            displayName: 'Bob Wilson',
+                            bio: 'President of Tech Club and coding enthusiast',
+                            department: 'Computer Science',
+                            year: '4th Year',
+                            rollNumber: 'CS2021015'
+                        }
+                    },
+                    {
+                        uid: 'student_charlie_012',
+                        email: 'charlie@srm.com',
+                        role: 'student',
+                        profile: {
+                            displayName: 'Charlie Brown',
+                            bio: 'Mechanical Engineering student and robotics hobbyist',
+                            department: 'Mechanical Engineering',
+                            year: '2nd Year',
+                            rollNumber: 'ME2023005'
+                        }
+                    },
+                    {
+                        uid: 'staff_diana_345',
+                        email: 'diana@srm.com',
+                        role: 'staff',
+                        profile: {
+                            displayName: 'Diana Martinez',
+                            bio: 'Budget Officer and Finance Administrator',
+                            department: 'Finance',
+                            year: 'Staff',
+                            rollNumber: 'FIN002'
+                        }
+                    }
+                ];
+
+                for (const user of users) {
+                    const userDoc = {
+                        ...user,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp(),
+                        settings: {
+                            notifications: true,
+                            theme: 'light',
+                            language: 'en'
+                        }
+                    };
+
+                    await setDoc(doc(db, 'users', user.uid), userDoc);
+                    log('users-output', `✅ Created: ${user.profile.displayName} (${user.email}) - ${user.role}`);
+                }
+
+                log('users-output', `🎉 Successfully created ${users.length} user documents`);
+                log('users-output', '📝 Note: Use these credentials to test the application');
+
+            } catch (error) {
+                log('users-output', `❌ Error creating users: ${error.message}`, 'error');
+            }
+        };
+
+        window.createResources = async function() {
+            if (!db) {
+                log('resources-output', '❌ Initialize Firebase first', 'error');
+                return;
+            }
+
+            try {
+                log('resources-output', '🏢 Creating campus resources...');
+
+                const resources = [
+                    {
+                        name: 'Computer Lab A',
+                        type: 'Laboratory',
+                        location: 'Block A, Floor 1, Room 101',
+                        capacity: 30,
+                        status: 'available',
+                        description: 'Modern computer lab with 30 high-performance workstations, dual monitors, and latest software for programming and design.',
+                        amenities: ['30 Workstations', 'Dual Monitors', 'Projector', 'Whiteboard', 'AC', 'High-speed Internet'],
+                        bookingDuration: 2,
+                        features: ['Programming Tools', 'Design Software', 'Video Editing', 'CAD Software']
+                    },
+                    {
+                        name: 'Seminar Hall B',
+                        type: 'Hall',
+                        location: 'Block B, Floor 2, Room 201',
+                        capacity: 100,
+                        status: 'fully_booked',
+                        description: 'Large seminar hall perfect for conferences, workshops, and major presentations.',
+                        amenities: ['Audio System', 'Projector', 'Stage', 'AC', 'Recording Equipment'],
+                        bookingDuration: 3,
+                        features: ['Professional Audio', 'Live Streaming', 'Recording Capability']
+                    },
+                    {
+                        name: 'Conference Room Alpha',
+                        type: 'Meeting Room',
+                        location: 'Admin Block, Floor 3, Room 302',
+                        capacity: 15,
+                        status: 'available',
+                        description: 'Executive conference room ideal for meetings, presentations, and video conferences.',
+                        amenities: ['Video Conferencing', 'Smart Board', 'AC', 'Conference Phone'],
+                        bookingDuration: 1,
+                        features: ['Video Conferencing', 'Smart Board', 'Wireless Presentation']
+                    },
+                    {
+                        name: 'Library Study Pod 1',
+                        type: 'Study Room',
+                        location: 'Library, Floor 2, Zone C',
+                        capacity: 8,
+                        status: 'fully_booked',
+                        description: 'Quiet study room perfect for group discussions and collaborative work.',
+                        amenities: ['Round Table', 'Whiteboard', 'Power Outlets', 'Silent Zone'],
+                        bookingDuration: 4,
+                        features: ['Silent Environment', 'Group Study', 'Whiteboard']
+                    },
+                    {
+                        name: 'Main Auditorium',
+                        type: 'Auditorium',
+                        location: 'Main Block, Ground Floor',
+                        capacity: 500,
+                        status: 'available',
+                        description: 'State-of-the-art auditorium for large events, ceremonies, and major presentations.',
+                        amenities: ['Stage', 'Professional Sound System', 'Lighting', 'AC', 'Recording Setup'],
+                        bookingDuration: 6,
+                        features: ['Professional Stage', 'Concert Lighting', 'Live Recording']
+                    },
+                    {
+                        name: 'Physics Lab',
+                        type: 'Laboratory',
+                        location: 'Science Block, Floor 1, Room 105',
+                        capacity: 25,
+                        status: 'available',
+                        description: 'Well-equipped physics laboratory for experiments and practical sessions.',
+                        amenities: ['Lab Equipment', 'Safety Gear', 'Fume Hood', 'AC'],
+                        bookingDuration: 3,
+                        features: ['Experimental Setup', 'Safety Equipment', 'Research Tools']
+                    }
+                ];
+
+                for (const resource of resources) {
+                    const resourceDoc = {
+                        ...resource,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    };
+
+                    await addDoc(collection(db, 'resources'), resourceDoc);
+                    log('resources-output', `✅ Created: ${resource.name} (${resource.type}) - ${resource.status}`);
+                }
+
+                log('resources-output', `🎉 Successfully created ${resources.length} resources`);
+
+            } catch (error) {
+                log('resources-output', `❌ Error creating resources: ${error.message}`, 'error');
+            }
+        };
+
+        window.createBookings = async function() {
+            if (!db) {
+                log('bookings-output', '❌ Initialize Firebase first', 'error');
+                return;
+            }
+
+            try {
+                log('bookings-output', '📅 Creating sample bookings...');
+
+                const bookings = [
+                    {
+                        resourceId: 'dummy_resource_1',
+                        resourceName: 'Computer Lab A',
+                        userId: 'student_alice_456',
+                        userEmail: 'alice@srm.com',
+                        startTime: Timestamp.fromDate(new Date('2025-10-02T10:00:00')),
+                        endTime: Timestamp.fromDate(new Date('2025-10-02T12:00:00')),
+                        purpose: 'Programming workshop for junior students',
+                        status: 'confirmed'
+                    },
+                    {
+                        resourceId: 'dummy_resource_2',
+                        resourceName: 'Conference Room Alpha',
+                        userId: 'clubhead_bob_789',
+                        userEmail: 'bob@srm.com',
+                        startTime: Timestamp.fromDate(new Date('2025-10-01T14:00:00')),
+                        endTime: Timestamp.fromDate(new Date('2025-10-01T15:00:00')),
+                        purpose: 'Tech Club leadership meeting',
+                        status: 'confirmed'
+                    },
+                    {
+                        resourceId: 'dummy_resource_3',
+                        resourceName: 'Physics Lab',
+                        userId: 'student_charlie_012',
+                        userEmail: 'charlie@srm.com',
+                        startTime: Timestamp.fromDate(new Date('2025-10-03T09:00:00')),
+                        endTime: Timestamp.fromDate(new Date('2025-10-03T12:00:00')),
+                        purpose: 'Robotics project experiments',
+                        status: 'confirmed'
+                    }
+                ];
+
+                for (const booking of bookings) {
+                    const bookingDoc = {
+                        ...booking,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    };
+
+                    await addDoc(collection(db, 'bookings'), bookingDoc);
+                    log('bookings-output', `✅ Created booking: ${booking.resourceName} by ${booking.userEmail}`);
+                }
+
+                log('bookings-output', `🎉 Successfully created ${bookings.length} sample bookings`);
+
+            } catch (error) {
+                log('bookings-output', `❌ Error creating bookings: ${error.message}`, 'error');
+            }
+        };
+
+        window.createBudgetRequests = async function() {
+            if (!db) {
+                log('budget-output', '❌ Initialize Firebase first', 'error');
+                return;
+            }
+
+            try {
+                log('budget-output', '💰 Creating budget requests...');
+
+                const budgetRequests = [
+                    {
+                        eventName: 'Annual Tech Fest 2025',
+                        eventDescription: 'A comprehensive technical festival featuring coding competitions, robotics exhibitions, guest lectures from industry experts, and innovation showcases.',
+                        requestedAmount: 75000,
+                        eventDate: Timestamp.fromDate(new Date('2025-11-15T09:00:00')),
+                        category: 'Events',
+                        justification: 'This event will attract 500+ participants and showcase student innovations. Expected to enhance university reputation and provide networking opportunities.',
+                        submittedBy: 'clubhead_bob_789',
+                        submitterEmail: 'bob@srm.com',
+                        submitterName: 'Bob Wilson',
+                        status: 'pending',
+                        priority: 'high'
+                    },
+                    {
+                        eventName: 'AI/ML Workshop Series',
+                        eventDescription: 'A 3-day intensive workshop on Artificial Intelligence and Machine Learning, featuring hands-on sessions and industry expert mentorship.',
+                        requestedAmount: 35000,
+                        eventDate: Timestamp.fromDate(new Date('2025-10-20T10:00:00')),
+                        category: 'Education',
+                        justification: 'High demand from students for AI/ML skills. Workshop will benefit 100+ students and enhance their career prospects.',
+                        submittedBy: 'clubhead_bob_789',
+                        submitterEmail: 'bob@srm.com',
+                        submitterName: 'Bob Wilson',
+                        status: 'approved',
+                        approvedAmount: 30000,
+                        reviewedBy: 'admin_user_123',
+                        reviewerEmail: 'admin@srm.com',
+                        reviewComments: 'Approved with reduced budget. Focus on core topics.',
+                        priority: 'medium'
+                    },
+                    {
+                        eventName: 'Sports Equipment Upgrade',
+                        eventDescription: 'Purchase of new sports equipment including cricket gear, football equipment, and indoor games materials for college sports activities.',
+                        requestedAmount: 20000,
+                        eventDate: Timestamp.fromDate(new Date('2025-12-01T00:00:00')),
+                        category: 'Sports',
+                        justification: 'Current equipment is outdated and unsafe. New equipment will improve sports participation and safety.',
+                        submittedBy: 'clubhead_bob_789',
+                        submitterEmail: 'bob@srm.com',
+                        submitterName: 'Bob Wilson',
+                        status: 'rejected',
+                        reviewedBy: 'staff_diana_345',
+                        reviewerEmail: 'diana@srm.com',
+                        reviewComments: 'Budget allocated for this year has been exhausted. Please resubmit next fiscal year.',
+                        priority: 'low'
+                    }
+                ];
+
+                for (const request of budgetRequests) {
+                    const requestDoc = {
+                        ...request,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp(),
+                        reviewedAt: request.status !== 'pending' ? serverTimestamp() : null
+                    };
+
+                    await addDoc(collection(db, 'budgetRequests'), requestDoc);
+                    log('budget-output', `✅ Created: ${request.eventName} - ₹${request.requestedAmount} (${request.status})`);
+                }
+
+                log('budget-output', `🎉 Successfully created ${budgetRequests.length} budget requests`);
+
+            } catch (error) {
+                log('budget-output', `❌ Error creating budget requests: ${error.message}`, 'error');
+            }
+        };
+
+        window.verifyData = async function() {
+            if (!db) {
+                log('verify-output', '❌ Initialize Firebase first', 'error');
+                return;
+            }
+
+            try {
+                log('verify-output', '🔍 Verifying database contents...');
+
+                // Import getDocs for verification
+                const { getDocs } = await import('https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js');
+
+                const [usersSnapshot, resourcesSnapshot, bookingsSnapshot, budgetSnapshot] = await Promise.all([
+                    getDocs(collection(db, 'users')),
+                    getDocs(collection(db, 'resources')),
+                    getDocs(collection(db, 'bookings')),
+                    getDocs(collection(db, 'budgetRequests'))
+                ]);
+
+                log('verify-output', '\n📊 DATABASE SUMMARY:');
+                log('verify-output', `👥 Users: ${usersSnapshot.size}`);
+                log('verify-output', `🏢 Resources: ${resourcesSnapshot.size}`);
+                log('verify-output', `📅 Bookings: ${bookingsSnapshot.size}`);
+                log('verify-output', `💰 Budget Requests: ${budgetSnapshot.size}`);
+
+                log('verify-output', '\n👥 USER DETAILS:');
+                usersSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    log('verify-output', `  ${data.profile?.displayName} (${data.email}) - ${data.role}`);
+                });
+
+                log('verify-output', '\n🏢 RESOURCE STATUS:');
+                resourcesSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    log('verify-output', `  ${data.name} - ${data.status} (Capacity: ${data.capacity})`);
+                });
+
+                log('verify-output', '\n💰 BUDGET REQUEST STATUS:');
+                budgetSnapshot.forEach(doc => {
+                    const data = doc.data();
+                    log('verify-output', `  ${data.eventName} - ₹${data.requestedAmount} (${data.status})`);
+                });
+
+                log('verify-output', '\n✅ VERIFICATION COMPLETE!');
+                log('verify-output', '🚀 Your database is ready for production testing.');
+                log('verify-output', '\n📝 TEST CREDENTIALS:');
+                log('verify-output', '  Staff: admin@srm.com (Use any password, Firebase Auth will create)');
+                log('verify-output', '  Club Head: bob@srm.com');
+                log('verify-output', '  Students: alice@srm.com, charlie@srm.com');
+
+            } catch (error) {
+                log('verify-output', `❌ Error verifying data: ${error.message}`, 'error');
+            }
+        };
+
+        // Auto-initialize on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                initFirebase();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

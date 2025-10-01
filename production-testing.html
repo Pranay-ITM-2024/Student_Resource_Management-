@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production Testing Guide - Campus Platform</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .test-section { background: #f9f9f9; padding: 20px; margin: 20px 0; border-radius: 8px; border-left: 4px solid #2196F3; }
+        .status { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .status.pass { background: #4CAF50; color: white; }
+        .status.fail { background: #f44336; color: white; }
+        .status.pending { background: #FF9800; color: white; }
+        h1 { color: #333; border-bottom: 3px solid #2196F3; padding-bottom: 10px; }
+        h2 { color: #666; }
+        .credentials { background: #e3f2fd; padding: 15px; border-radius: 8px; margin: 10px 0; }
+        .step { margin: 10px 0; padding: 10px; background: white; border-radius: 4px; border-left: 3px solid #2196F3; }
+        .step-number { font-weight: bold; color: #2196F3; }
+        ul { margin: 10px 0; padding-left: 30px; }
+        .warning { background: #fff3cd; border: 1px solid #ffeaa7; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #c3e6cb; padding: 10px; border-radius: 4px; margin: 10px 0; }
+        .links { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0; }
+        .link { display: inline-block; margin: 5px 10px; padding: 8px 16px; background: #007bff; color: white; text-decoration: none; border-radius: 4px; }
+        .link:hover { background: #0056b3; }
+        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background: #f2f2f2; }
+    </style>
+</head>
+<body>
+    <h1>🚀 Campus Platform - Production Testing Guide</h1>
+    <p><strong>This comprehensive guide will help you test all features of the campus platform to ensure production readiness.</strong></p>
+
+    <div class="warning">
+        <strong>⚠️ Prerequisites:</strong> Make sure you have completed the data population process using the <a href="populate-data.html" target="_blank">Data Population Tool</a> before starting these tests.
+    </div>
+
+    <div class="links">
+        <strong>📱 Quick Links:</strong>
+        <a href="/" class="link" target="_blank">🏠 Main Application</a>
+        <a href="populate-data.html" class="link" target="_blank">🛠️ Data Setup Tool</a>
+        <a href="https://console.firebase.google.com/project/student-resource-managem-de7e3/firestore" class="link" target="_blank">🔥 Firebase Console</a>
+    </div>
+
+    <!-- Test Credentials -->
+    <div class="test-section">
+        <h2>🔑 Test User Credentials</h2>
+        <div class="credentials">
+            <h3>Staff Account (Full Access)</h3>
+            <p><strong>Email:</strong> admin@srm.com</p>
+            <p><strong>Password:</strong> Use any password (Firebase will create the account)</p>
+            <p><strong>Features:</strong> View resources, book resources, review budget requests, generate analytics</p>
+        </div>
+        <div class="credentials">
+            <h3>Club Head Account (Budget Requests)</h3>
+            <p><strong>Email:</strong> bob@srm.com</p>
+            <p><strong>Password:</strong> Use any password</p>
+            <p><strong>Features:</strong> View resources, book resources, submit budget requests</p>
+        </div>
+        <div class="credentials">
+            <h3>Student Accounts (Basic Access)</h3>
+            <p><strong>Email:</strong> alice@srm.com or charlie@srm.com</p>
+            <p><strong>Password:</strong> Use any password</p>
+            <p><strong>Features:</strong> View resources, book resources, join waitlists</p>
+        </div>
+    </div>
+
+    <!-- Authentication Testing -->
+    <div class="test-section">
+        <h2>🔐 Phase 1: Authentication System Testing</h2>
+        
+        <div class="step">
+            <div class="step-number">1.1</div> <strong>User Registration</strong>
+            <ul>
+                <li>Go to main application</li>
+                <li>Click "Sign Up" tab</li>
+                <li>Register with a new email address</li>
+                <li>Verify account creation works</li>
+                <li><strong>Expected:</strong> User document automatically created in Firestore with 'student' role</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">1.2</div> <strong>Staff Login</strong>
+            <ul>
+                <li>Use admin@srm.com credentials</li>
+                <li>Verify role detection shows "Staff"</li>
+                <li>Check that Staff Administration Dashboard is visible</li>
+                <li>Verify Budget Request section is hidden</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">1.3</div> <strong>Club Head Login</strong>
+            <ul>
+                <li>Sign out and login with bob@srm.com</li>
+                <li>Verify role shows "Club Head"</li>
+                <li>Check that Budget Request section is visible</li>
+                <li>Verify Staff Dashboard is hidden</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">1.4</div> <strong>Student Login</strong>
+            <ul>
+                <li>Login with alice@srm.com</li>
+                <li>Verify role shows "Student"</li>
+                <li>Check that both Staff Dashboard and Budget Request sections are hidden</li>
+                <li>Verify basic resource access works</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Resource Management Testing -->
+    <div class="test-section">
+        <h2>🏢 Phase 2: Resource Management Testing</h2>
+        
+        <div class="step">
+            <div class="step-number">2.1</div> <strong>Resource Display</strong>
+            <ul>
+                <li>Click "Refresh" button in Available Resources section</li>
+                <li>Verify all 6 test resources are displayed</li>
+                <li>Check status indicators: Available (green), Fully Booked (orange)</li>
+                <li>Verify resource details show correctly</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2.2</div> <strong>Resource Booking</strong>
+            <ul>
+                <li>Click "Book Resource" on an available resource</li>
+                <li>Fill in booking form with future date/time</li>
+                <li>Submit booking</li>
+                <li><strong>Expected:</strong> Booking confirmation with ID</li>
+                <li>Verify booking appears in Firebase Console</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2.3</div> <strong>Booking Conflict Detection</strong>
+            <ul>
+                <li>Try to book the same resource for overlapping time</li>
+                <li><strong>Expected:</strong> Error message about time conflict</li>
+                <li>Try booking in the past</li>
+                <li><strong>Expected:</strong> Error about past bookings</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">2.4</div> <strong>Resource Details</strong>
+            <ul>
+                <li>Click "Details" button on any resource</li>
+                <li>Verify popup shows complete resource information</li>
+                <li>Check amenities, location, capacity, description</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Waitlist System Testing -->
+    <div class="test-section">
+        <h2>📋 Phase 3: Waitlist System Testing (Advanced Algorithm)</h2>
+        
+        <div class="step">
+            <div class="step-number">3.1</div> <strong>Join Waitlist</strong>
+            <ul>
+                <li>Find a "Fully Booked" resource (orange status)</li>
+                <li>Click "Join Waitlist" button</li>
+                <li>Confirm joining waitlist</li>
+                <li><strong>Expected:</strong> Position number displayed</li>
+                <li>Verify waitlist entry in Firebase Console</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3.2</div> <strong>Priority Testing</strong>
+            <ul>
+                <li>Join waitlist as different user types (staff, club head, student)</li>
+                <li>Verify staff gets position 1, club head position 2, student position 3+</li>
+                <li>Test FIFO within same role</li>
+                <li><strong>Algorithm:</strong> Min-heap with role-based priority</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">3.3</div> <strong>Duplicate Prevention</strong>
+            <ul>
+                <li>Try to join the same waitlist twice</li>
+                <li><strong>Expected:</strong> Error message about already being on waitlist</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Budget Request Testing -->
+    <div class="test-section">
+        <h2>💰 Phase 4: Budget Request System Testing</h2>
+        
+        <div class="step">
+            <div class="step-number">4.1</div> <strong>Submit Budget Request (Club Head)</strong>
+            <ul>
+                <li>Login as bob@srm.com (club head)</li>
+                <li>Click "Request Budget" button</li>
+                <li>Fill out complete budget request form</li>
+                <li>Submit request</li>
+                <li><strong>Expected:</strong> Request ID generated and confirmation</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4.2</div> <strong>Permission Testing</strong>
+            <ul>
+                <li>Login as student (alice@srm.com)</li>
+                <li>Verify Budget Request section is NOT visible</li>
+                <li>Try accessing budget request via URL manipulation</li>
+                <li><strong>Expected:</strong> No access to budget functionality</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">4.3</div> <strong>Form Validation</strong>
+            <ul>
+                <li>Try submitting incomplete budget request</li>
+                <li>Test negative amounts</li>
+                <li>Test past event dates</li>
+                <li><strong>Expected:</strong> Appropriate validation messages</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Staff Administration Testing -->
+    <div class="test-section">
+        <h2>👨‍💼 Phase 5: Staff Administration Testing</h2>
+        
+        <div class="step">
+            <div class="step-number">5.1</div> <strong>Staff Dashboard Access</strong>
+            <ul>
+                <li>Login as admin@srm.com (staff)</li>
+                <li>Verify Staff Administration Dashboard is visible</li>
+                <li>Click "Refresh Requests" button</li>
+                <li>Verify pending budget requests load</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">5.2</div> <strong>Budget Request Review</strong>
+            <ul>
+                <li>Review pending budget request details</li>
+                <li>Click "Approve" on a request</li>
+                <li>Confirm approval</li>
+                <li><strong>Expected:</strong> Request status changes to "approved"</li>
+                <li>Verify audit log entry in Firebase</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">5.3</div> <strong>Budget Request Rejection</strong>
+            <ul>
+                <li>Click "Reject" on another request</li>
+                <li>Confirm rejection</li>
+                <li><strong>Expected:</strong> Request status changes to "rejected"</li>
+                <li>Verify request disappears from pending list</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">5.4</div> <strong>Statistics Display</strong>
+            <ul>
+                <li>Check statistics cards update correctly</li>
+                <li>Verify pending count decreases after approval/rejection</li>
+                <li>Check approved/rejected counts increase</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Analytics Testing -->
+    <div class="test-section">
+        <h2>📊 Phase 6: Advanced Analytics Testing</h2>
+        
+        <div class="step">
+            <div class="step-number">6.1</div> <strong>Manual Analytics Generation</strong>
+            <ul>
+                <li>As staff, click "🔄 Generate Analytics" button</li>
+                <li>Confirm analytics generation</li>
+                <li>Wait for processing</li>
+                <li><strong>Expected:</strong> Detailed analytics popup with RFM analysis</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">6.2</div> <strong>RFM Analysis Verification</strong>
+            <ul>
+                <li>Check User Count in analytics</li>
+                <li>Verify Platform Metrics (engagement rate, utilization, etc.)</li>
+                <li>Review Top Engaged Users list</li>
+                <li>Check RFM segments (Champions, Loyal Customers, etc.)</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">6.3</div> <strong>Permission Testing</strong>
+            <ul>
+                <li>Login as non-staff user</li>
+                <li>Verify Analytics button is NOT visible</li>
+                <li><strong>Expected:</strong> Only staff can generate analytics</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">6.4</div> <strong>Scheduled Analytics</strong>
+            <ul>
+                <li>Check Firebase Console Functions section</li>
+                <li>Verify dailyAnalytics function is deployed</li>
+                <li>Check schedule: "0 2 * * *" (daily at 2 AM UTC)</li>
+                <li>Review analytics and platformMetrics collections</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Data Integrity Testing -->
+    <div class="test-section">
+        <h2>🔍 Phase 7: Data Integrity & Performance Testing</h2>
+        
+        <div class="step">
+            <div class="step-number">7.1</div> <strong>Database Verification</strong>
+            <ul>
+                <li>Open Firebase Console → Firestore Database</li>
+                <li>Verify collections: users, resources, bookings, budgetRequests, waitlists</li>
+                <li>Check sample documents have proper structure</li>
+                <li>Verify timestamps and data types</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">7.2</div> <strong>Audit Logging</strong>
+            <ul>
+                <li>Check auditLogs collection for recent activities</li>
+                <li>Verify budget request reviews are logged</li>
+                <li>Check waitlist join events are tracked</li>
+                <li>Verify user creation events</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">7.3</div> <strong>Security Rules Testing</strong>
+            <ul>
+                <li>Try accessing Firebase directly without authentication</li>
+                <li>Test role-based access controls</li>
+                <li>Verify Firebase Functions security</li>
+                <li><strong>Expected:</strong> Proper authentication and authorization</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">7.4</div> <strong>Performance Testing</strong>
+            <ul>
+                <li>Test resource loading speed</li>
+                <li>Check booking form responsiveness</li>
+                <li>Test analytics generation time</li>
+                <li>Verify Firebase Functions response times</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Error Handling Testing -->
+    <div class="test-section">
+        <h2>⚠️ Phase 8: Error Handling & Edge Cases</h2>
+        
+        <div class="step">
+            <div class="step-number">8.1</div> <strong>Network Failure Simulation</strong>
+            <ul>
+                <li>Disconnect internet briefly during operations</li>
+                <li>Try submitting forms offline</li>
+                <li><strong>Expected:</strong> Appropriate error messages</li>
+                <li>Test reconnection and retry functionality</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">8.2</div> <strong>Invalid Data Testing</strong>
+            <ul>
+                <li>Enter extremely long text in forms</li>
+                <li>Test special characters and HTML injection</li>
+                <li>Try invalid date formats</li>
+                <li><strong>Expected:</strong> Proper validation and sanitization</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">8.3</div> <strong>Browser Compatibility</strong>
+            <ul>
+                <li>Test in Chrome, Firefox, Safari, Edge</li>
+                <li>Check mobile responsiveness</li>
+                <li>Test with different screen sizes</li>
+                <li>Verify ES6 module support</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+
+        <div class="step">
+            <div class="step-number">8.4</div> <strong>Session Management</strong>
+            <ul>
+                <li>Test auto-logout after inactivity</li>
+                <li>Verify session persistence across page reloads</li>
+                <li>Test multiple tab behavior</li>
+                <li>Check sign-out functionality</li>
+            </ul>
+            <span class="status pending">Test Required</span>
+        </div>
+    </div>
+
+    <!-- Production Checklist -->
+    <div class="test-section">
+        <h2>✅ Production Readiness Checklist</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Component</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Authentication System</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>User registration, login, role-based access</td>
+                </tr>
+                <tr>
+                    <td>Resource Management</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>Display, booking, conflict detection</td>
+                </tr>
+                <tr>
+                    <td>Waitlist System</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>Heap-based priority management</td>
+                </tr>
+                <tr>
+                    <td>Budget Requests</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>Club head submission, validation</td>
+                </tr>
+                <tr>
+                    <td>Staff Administration</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>Budget review, approval/rejection</td>
+                </tr>
+                <tr>
+                    <td>Analytics & RFM</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>Manual and scheduled analytics</td>
+                </tr>
+                <tr>
+                    <td>Firebase Functions</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>All server-side operations</td>
+                </tr>
+                <tr>
+                    <td>Data Integrity</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>Database structure, security</td>
+                </tr>
+                <tr>
+                    <td>Error Handling</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>User-friendly error messages</td>
+                </tr>
+                <tr>
+                    <td>Performance</td>
+                    <td><span class="status pending">Pending</span></td>
+                    <td>Loading times, responsiveness</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="success">
+        <h3>🎯 Success Criteria</h3>
+        <p>The platform is production-ready when:</p>
+        <ul>
+            <li>All authentication flows work seamlessly</li>
+            <li>Resource booking system handles conflicts correctly</li>
+            <li>Waitlist algorithm prioritizes users properly</li>
+            <li>Budget request workflow is complete and secure</li>
+            <li>Staff dashboard provides full administrative control</li>
+            <li>Analytics generate meaningful insights</li>
+            <li>Error handling is robust and user-friendly</li>
+            <li>Performance meets acceptable standards</li>
+        </ul>
+    </div>
+
+    <div class="warning">
+        <h3>📝 Testing Notes</h3>
+        <p>As you complete each test:</p>
+        <ul>
+            <li>Update the status badges from "Pending" to "Pass" or "Fail"</li>
+            <li>Document any issues in the Notes column</li>
+            <li>Take screenshots of successful operations</li>
+            <li>Record any error messages for debugging</li>
+        </ul>
+    </div>
+
+    <div class="links">
+        <strong>🔗 Additional Resources:</strong>
+        <a href="https://firebase.google.com/docs/functions" class="link" target="_blank">Firebase Functions Docs</a>
+        <a href="https://firebase.google.com/docs/firestore" class="link" target="_blank">Firestore Database Docs</a>
+        <a href="https://firebase.google.com/docs/auth" class="link" target="_blank">Firebase Auth Docs</a>
+    </div>
+</body>
+</html>
